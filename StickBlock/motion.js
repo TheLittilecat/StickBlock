@@ -1,4 +1,4 @@
-// Physics uses a 1484 × 1080 design grid, independent of browser zoom.
+// All lengths are measured in the same 1484 x 1080 space as the film cels.
 // A damped spring connects the pointer to the weight. The chain can pull
 // but cannot push. All particles retain their velocity when grabbed again.
 globalThis.StickMotion ??= (() => {
@@ -128,7 +128,8 @@ globalThis.StickMotion ??= (() => {
       this.h = h;
       this.time = now;
       this.dir = left ? -1 : 1;
-      // Keep the handle stable even when grabbed at the lower screen boundary.
+      // The last tumble cels crop the bottom four pixels of the sphere.
+      // Recover the contact radius over a few ticks without moving the handle.
       this.ball = body(ball.x,ball.y,Math.min(38,h-ball.y),.25);
       this.ankle = body(ankle.x,ankle.y,13,1);
       this.hip = body(ankle.x-this.dir*103,ankle.y+2,10,.72);
@@ -144,7 +145,8 @@ globalThis.StickMotion ??= (() => {
       this.lift = h-13-ankle.y;
       this.air = clamp((this.lift-24)/245,0,1);
       if (head) {
-        // Rebuild the hip between the airborne head and shackle anchors.
+        // The first airborne cels have a folded leg and a vertical torso.
+        // Rebuild the hip between their measured head and shackle anchors.
         seat(this.head,head.x,head.y);
         const leg = clamp(length(this.head,this.ankle)-torso+5,103,105+37*this.air);
         hinge(this.head,this.hip,this.ankle,torso,leg,this.dir,w,h);
@@ -436,11 +438,12 @@ globalThis.StickMotion ??= (() => {
         }
         this.renderAlpha = clamp(this.remainder/dt,0,1);
       }
-      // Once both bodies have stopped, fold back into the resting
+      // Once both bodies have stopped, fold back into the film's sitting
       // pose next to the weight. Keep the rope short throughout the move.
       if (this.quiet>.09 && !this.recovery) {
         const a = this.ankle;
         // Preserve a planted foot when the pointer only slackened the chain.
+        // The seated figure needs less room than the film's full backward fall.
         const dir = b.x<260 ? -1 : b.x>this.w-260 ? 1 : a.x>b.x ? -1 : 1;
         const room = dir>0 ? b.x : this.w-b.x;
         const gap = this.planted ? Math.abs(a.x-b.x) : 199;

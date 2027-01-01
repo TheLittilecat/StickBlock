@@ -2,31 +2,28 @@
 <html lang="zh-CN" data-stickblock-view>
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>火球练习场 · StickBlock</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>离线练习场 · 火柴人广告拦截器</title>
   <link rel="icon" href="art/icon32.png">
-  <link rel="stylesheet" href="practice.css">
-  <script defer src="motion.js"></script>
-  <script defer src="rig.js"></script>
-  <script defer src="effects.js"></script>
-  <script defer src="performer.js"></script>
-  <script defer src="practice.js"></script>
+  <link rel="stylesheet" href="xp.css">
+  <link rel="stylesheet" href="screen.css">
+  <script src="art/frames.js" defer></script>
+  <script src="art/sheets.js" defer></script>
+  <script src="art/gestures.js" defer></script>
+  <script src="motion.js" defer></script>
+  <script src="rig.js" defer></script>
+  <script src="effects.js" defer></script>
+  <script src="performer.js" defer></script>
+  <script src="practice.js" defer></script>
 </head>
-<body>
-  <main id="scene" aria-label="点击空白处放置模拟广告"></main>
-  <header id="tools">
-    <div class="brand"><img src="art/icon48.png" width="34" height="34" alt="">StickBlock</div>
-    <nav>
-      <button id="sound" aria-pressed="false">开启音效</button>
-      <button id="full">全屏</button>
-      <button id="again">重新试射 <kbd>R</kbd></button>
-    </nav>
-  </header>
-  <section>
-    <h1>火球练习场<span>.</span></h1>
-    <p>点击空白处放置广告，拖动铁球移动火柴人。</p>
-    <p><kbd>Esc</kbd> 停止试射</p>
-  </section>
-  <output aria-live="polite">已击中 <b id="score">00</b></output>
+<body class="practice cinema">
+  <div id="scene" aria-label="点击任意位置投放一张原片弹窗"></div>
+  <nav id="tools" class="floating row" aria-label="练习场">
+    <span id="hint">拖动铁球，甩动松手 · 点击画面投放弹窗</span>
+    <button id="again" class="default">三连发</button>
+    <button id="sound">开启音效</button>
+    <button id="full">全屏</button>
+    <a href="replay.html">原片回放</a>
+  </nav>
 </body>
 </html>

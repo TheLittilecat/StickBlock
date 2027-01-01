@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  // The local practice page already has its own actor.
+  // Local copies of our two offline viewers already render the complete scene.
   if (location.protocol === "file:" && document.documentElement?.hasAttribute("data-stickblock-view")) return;
   const extensionId = globalThis.chrome?.runtime?.id;
   if (!extensionId) return;
@@ -15,7 +15,7 @@
     if (!chrome.runtime?.id) shutdown();
   });
   let detector, filterURL = location.href, routeRevision = 0;
-  const defaults = {enabled:true, mode:"on", size:1, sound:false};
+  const defaults = {enabled:true, mode:"original", size:1, sound:false};
   const settings = {...defaults};
   const masked = new Map(), pending = new Set();
   const hiddenAttr = "data-sb-hide-" + Math.random().toString(36).slice(2);
@@ -278,7 +278,7 @@
       mount();
       actor.size = settings.size;
       actor.sound = settings.sound;
-      if (!settings.sound) actor.mute();
+      if (!settings.sound) actor.audio?.pause();
       actor.resize();
     } else if (!canAnimate()) {
       targets.clear(true);
@@ -333,7 +333,7 @@
       return;
     }
     if (msg.type === "blocked") {
-      // The browser stopped this request before the page could paint it.
+      // The request never painted. Do not replace it with a film popup.
       requests += msg.count;
     } else if (msg.type === "status") {
       reply({requests, slots});

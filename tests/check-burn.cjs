@@ -50,12 +50,9 @@ const server = http.createServer((req,res)=>{
 async function observe(tabId) {
   await chrome.scripting.executeScript({target:{tabId},func:()=>{
     const log=globalThis.liveShots=[];
-    globalThis.popups=0;
     const draw=StickEffects.prototype.draw;
     StickEffects.prototype.draw=function(i,...args) {
       draw.call(this,i,...args);
-      if (this.player.root.querySelector("img,video,iframe") ||
-          this.player.root.querySelectorAll("canvas").length!==2) globalThis.popups++;
       const {x,y,w,h}=this.box;
       if(!this.testShot) {
         this.testShot={box:this.box,frames:[]};
@@ -77,6 +74,12 @@ async function observe(tabId) {
         if (data[j+3]===255) alpha++;
       }
       Object.assign(frame,{black,fire,alpha});
+    };
+    const paintShot=StickPerformer.prototype.paintShot;
+    globalThis.popups=0;
+    StickPerformer.prototype.paintShot=function(...args) {
+      globalThis.popups++;
+      return paintShot.apply(this,args);
     };
   }});
 }
@@ -137,7 +140,7 @@ async function check(ctx) {
   assert.equal(samples.at(-1).source,0);
   assert.equal(requests.filter(p=>p==="/photo.svg").length,1);
   assert.equal(await page.locator("#later").isVisible(),true);
-  console.log("PASS: same live image and flames in a composited Edge screenshot; two original elements hit, no extra overlay");
+  console.log("PASS: same live image and flames in a composited Edge screenshot; two original elements hit, no film popup");
   console.log("Source retained through frame 13, fully opaque:",f(13).alpha,"pixels. Hidden after black (ms):",
     Math.round(hidden-f(13).time),"shards in original bounds:",f(17).black);
   if(process.env.STICK_PROOF) {

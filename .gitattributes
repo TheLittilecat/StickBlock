@@ -1,6 +1,11 @@
 * text=auto eol=lf
 *.png binary
 *.bin binary
+*.mp4 binary
+*.flac binary
+*.ogg binary
+*.webp binary
+StickBlock/art/*.js linguist-generated=true
 lists/*.txt -text linguist-vendored=true
 StickBlock/filters/*.json linguist-generated=true
 StickBlock/filters/*.js linguist-generated=true

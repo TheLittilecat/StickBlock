@@ -47,7 +47,7 @@ const server = http.createServer((req,res)=>{
 async function setObserver(tabId) {
   await chrome.scripting.executeScript({target:{tabId},func:observe});
   function observe() {
-  const log = globalThis.samples = {fire:0,ash:0,effects:0,poses:[],popups:0,hits:0,launches:[]};
+  const log = globalThis.samples = {fire:0,ash:0,effects:0,poses:[],popups:0,hits:0,fragments:0,launches:[]};
   // Read the endpoint of the actual front forearm path in CSS pixels. The
   // rendered pose is between physics ticks, so the raw particle is ahead of it.
   let wrist;
@@ -104,13 +104,25 @@ async function setObserver(tabId) {
       if (sim && log.shot) log.shot.ash=black;
     }
   };
+  const film = StickPerformer.prototype.paintShot;
+  StickPerformer.prototype.paintShot = function(strip,i,flame) {
+    film.call(this,strip,i,flame);
+    if(i===[44,43,54][strip.k]) {
+      const ctx=this.shot.getContext("2d"), a=ctx.getImageData(0,0,1484,1080).data;
+      for(let j=0;j<a.length;j+=4) if(a[j+3]>200 && a[j]<35 && a[j+1]<35 && a[j+2]<35) log.fragments++;
+    }
+  };
   const pose=StickRig.prototype.draw;
   StickRig.prototype.draw = function() {
     pose.call(this);
     globalThis.lastPlayer=this.player;
+    if (this.track==="enter") log.lastDrop=performance.now();
     if(this.track==="fall") log.poses.push(this.pose);
-    for (const node of this.player.root.children) {
-      if (node!==this.canvas && node!==this.handle && node!==this.player.fx?.layer) log.popups++;
+    if(this.player.shot && !this.player.shot.tested && this.player.shot.isConnected) {
+      this.player.shot.tested = true;
+      log.popups++;
+      log.entranceOver = !this.player.landing && this.track!=="enter";
+      log.seatedMs = performance.now()-log.lastDrop;
     }
   };
   }
@@ -132,7 +144,7 @@ async function check(ctx) {
     target:{tabId},func:()=>{
       const p=globalThis.lastPlayer;
       return {...globalThis.samples, track:p?.rig.track, pose:p?.rig.pose, busy:p?.busy,
-        idle:p?.idling, drag:p?.dragging, done:p && !p.fx && !p.busy};
+        popupWidth:p?.shot?.width, idle:p?.idling, drag:p?.dragging, done:p && !p.fx && !p.shot && !p.busy};
     }
   }))[0].result,tab);
   const waitFor=async(predicate,timeout=5500)=>{

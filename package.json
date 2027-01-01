@@ -1,14 +1,13 @@
 {
   "name": "stickblock",
-  "version": "1.7.0",
-  "description": "Local ad filtering with an interactive, draggable stick figure for Chromium browsers",
+  "version": "1.8.0",
+  "description": "StickBlock extension code (GPL-3.0-only). Bundled film assets have separate non-profit terms in StickBlock/art/NOTICE.txt.",
   "license": "GPL-3.0-only",
   "private": true,
   "scripts": {
     "rules": "node tools/rules.mjs",
-    "icons": "node tools/icons.mjs",
-    "build": "npm run rules && npm run icons",
-    "test": "node tests/check-motion.cjs && node tests/check-engine.cjs && node tests/check.cjs && node tests/check-ads.cjs && node tests/check-burn.cjs && node tests/check-upgrade.cjs",
+    "build": "npm run rules",
+    "test": "node tests/check-motion.cjs && node tests/check-engine.cjs && node tests/check.cjs && node tests/check-ads.cjs && node tests/check-burn.cjs && node tests/check-film.cjs && node tests/check-upgrade.cjs",
     "package": "python tools/package.py"
   },
   "devDependencies": {

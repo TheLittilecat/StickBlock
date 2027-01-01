@@ -3,6 +3,8 @@ const assert = require("node:assert/strict");
 const path = require("node:path");
 const source = process.env.TEST_EXTENSION || path.resolve(__dirname,"../StickBlock");
 require(path.join(source,"motion.js"));
+require(path.join(source,"art/gestures.js"));
+require(path.join(source,"art/frames.js"));
 require(path.join(source,"rig.js"));
 const make = () => new StickMotion(1484,1080,{x:449,y:1041},{x:250,y:1067},false,0);
 const dist = (a,b) => Math.hypot(a.x-b.x,a.y-b.y);
@@ -62,25 +64,16 @@ for(let i=1; i<=240 && !sim.done;i++) {
 assert(bounced && sim.landed && sim.done);
 console.log("PASS: spring lag, retained velocity, re-grab, suspended skeleton, kickback, floor bounce and rest");
 
-// Read the actual displayed handle before each interruption. No DOM needed.
-globalThis.devicePixelRatio=1;
-const noop=()=>{};
-const ctx={resetTransform:noop,setTransform:noop,clearRect:noop,translate:noop,rotate:noop,
-  scale:noop,save:noop,restore:noop,beginPath:noop,moveTo:noop,lineTo:noop,quadraticCurveTo:noop,
-  stroke:noop,fill:noop,arc:noop,roundRect:noop,createRadialGradient:()=>({addColorStop:noop})};
-const rig = Object.assign(Object.create(StickRig.prototype),{
-  canvas:{style:{},getContext:()=>ctx},handle:{style:{}}
-});
+// Read the displayed ball at the instant of pointerdown, before the film
+// timeline is interrupted. Test both orientations and a taller viewport.
+const rig = Object.create(StickRig.prototype);
 let pickups=0;
 for (const h of [1080,1520]) {
-  for (const track of ["enter","fall","pull","wave"]) {
+  for (const track of ["enter","fall"]) {
     for (const left of track==="enter" ? [false] : [false,true]) {
-      for (let pose=0;pose<=30;pose++) {
-        Object.assign(rig,{w:1484,h,s:1,x:left?984:0,y:h-288,left,ball:{x:left?1035:449,y:h-39}});
-        rig.show(pose,track,pose/30);
-        const ball=rig.visibleBall;
-        assert(dist(rig.anchor,ball)<=206.001);
-        assert(Math.abs(parseFloat(rig.handle.style.left)+38-ball.x)<.001);
+      for (const [pose,[,,x,y]] of StickFrames[track].entries()) {
+        Object.assign(rig,{track,pose,w:1484,h,s:1,x:left?984:0,y:h-288,left});
+        const ball={x:left?1484-x:x,y:h-(track==="enter"?736:288)+y};
         const s=rig.pickup(ball,0);
         assert(dist(s.ball,ball)<.001,`${track} ${pose} pickup displaced the ball`);
         lengths(s);
@@ -139,8 +132,22 @@ for (const hz of [30,60,90,120,165]) {
 }
 console.log("PASS: 300 throws at 30/60/90/120/165 Hz; peak chain, bone error, longest settle (ms)",
   maxLength.toFixed(4),maxError.toFixed(6),Math.round(longest));
+const frames = Object.entries(StickGestures);
+assert.equal(frames.length,50);
+for(const [n,cel] of frames){
+  const drawing=typeof cel==="number" ? StickGestures[cel] : cel;
+  assert(drawing[0].startsWith("M") && drawing[0].endsWith("Z") && drawing[1]>0 && drawing[2]>0, n);
+}
+console.log("PASS: 50 source frames including held poses, ankle anchors and closed outlines");
+
 // Replay real pose and render calls on a deterministic high-refresh clock.
 // Edge tests separately measure the forearm endpoint drawn to the canvas.
+globalThis.devicePixelRatio=1;
+globalThis.Path2D=class {};
+const noop=()=>{};
+const ctx={resetTransform:noop,setTransform:noop,clearRect:noop,translate:noop,rotate:noop,
+  scale:noop,save:noop,restore:noop,beginPath:noop,moveTo:noop,quadraticCurveTo:noop,
+  stroke:noop,fill:noop,arc:noop,roundRect:noop,createRadialGradient:()=>({addColorStop:noop})};
 for(const hz of [60,144,165]) {
   const s=make();
   const r=Object.assign(Object.create(StickRig.prototype),{sim:s,s:1,player:{live:true},

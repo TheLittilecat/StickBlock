@@ -39,14 +39,14 @@ async function check(ctx) {
         const stats=await chrome.tabs.sendMessage(tabId,{type:"status"},{frameId:0}).catch(()=>null);
         if (stats?.slots && rules.includes("easylist")) {
           const state=await chrome.scripting.executeScript({
-            target:{tabId},func:()=>[typeof StickPerformer,typeof StickEffects,typeof StickMotion]
+            target:{tabId},func:()=>StickSheets.map(s=>s.length)
           });
-          return {rules:rules.sort(),classes:state[0].result};
+          return {rules:rules.sort(),frames:state[0].result};
         }
         await new Promise(done=>setTimeout(done,50));
       }
     },id);
-    assert.deepEqual(report,{rules:["ads","easylist"],classes:["function","function","function"]});
+    assert.deepEqual(report,{rules:["ads","easylist"],frames:[53,52,65]});
     assert.equal(await page.inputValue("#typed"),"unsaved");
     assert.equal(await page.locator("html > div").count(),1);
     assert.deepEqual(await msg("pickerState"),{active:false,count:0});

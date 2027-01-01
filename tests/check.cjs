@@ -164,26 +164,42 @@ async function test(ctx) {
   console.log("PASS: manual toggle independent of automatic filtering; protected tab disabled");
 
   if (await sw.evaluate(()=>chrome.extension.isAllowedFileSchemeAccess())) {
-    await page.goto(pathToFileURL(path.join(ext,"practice.html")).href);
-    await sw.evaluate(()=>restoreProtection());
-    assert.equal(await page.locator("html > div").count(),0);
-    assert.equal(await page.locator("#scene > div[aria-hidden]").count(),1);
-    console.log("PASS: local practice has no duplicate overlay");
+    for (const name of ["practice","replay"]) {
+      await page.goto(pathToFileURL(path.join(ext, name+".html")).href);
+      await sw.evaluate(()=>restoreProtection());
+      assert.equal(await page.locator("html > div").count(),0);
+      if (name==="practice") assert.equal(await page.locator("#scene > div").count(),1);
+    }
+    console.log("PASS: local practice and video have no duplicate overlay");
   }
 
-  // Exercise the same classes with deterministic frame numbers in the practice page.
-  await page.goto(sw.url().replace("worker.js","practice.html"));
-  await page.waitForFunction(()=>document.querySelector("#score").textContent==="03",null,{timeout:8000});
-  await page.click("#sound");
-  assert.equal(await page.getAttribute("#sound","aria-pressed"),"true");
-  await page.mouse.click(470,240);
-  await page.waitForFunction(()=>document.querySelector("#score").textContent==="04");
-  await page.click("#sound");
-  await page.keyboard.press("r");
-  await page.locator(".target").waitFor();
+  const options = await sw.evaluate(()=>chrome.runtime.getURL(chrome.runtime.getManifest().options_page));
+  await page.goto(options);
   await page.keyboard.press("Escape");
-  assert.equal(await page.locator(".target").count(),0);
-  console.log("PASS: offline practice, three shots, sound toggle, click, restart and stop");
+  await page.getByRole("link",{name:"原片回放"}).click();
+  await page.waitForFunction(()=>document.querySelector("#movie")?.readyState >= 2);
+  const clip=await page.locator("#movie").evaluate(v=>{
+    v.pause();
+    v.currentTime=0;
+    return [v.videoWidth,v.videoHeight,Math.round(v.duration*1000)];
+  });
+  assert.deepEqual(clip,[1484,1080,20020]);
+  await page.waitForFunction(()=>!document.querySelector("#movie").seeking);
+  await page.keyboard.press("ArrowRight");
+  await page.waitForFunction(()=>document.querySelector("#frame").value==="002 / 480");
+  await page.keyboard.press("ArrowLeft");
+  await page.waitForFunction(()=>document.querySelector("#frame").value==="001 / 480");
+  const muted=await page.locator("#movie").evaluate(v=>v.muted);
+  await page.keyboard.press("m");
+  assert.equal(await page.locator("#movie").evaluate(v=>v.muted),!muted);
+  await page.keyboard.press("1");
+  assert.equal(await page.locator("#native").innerText(),"适应");
+  await page.getByRole("link",{name:"练习场"}).click();
+  await page.waitForURL(options);
+  console.log("PASS: options → offline replay, video decoding, frame stepping, mute, 1:1 and return");
+
+  // Exercise the same classes with deterministic frame numbers in the practice page.
+  await page.keyboard.press("Escape");
   await page.evaluate(()=>{
     const scene = document.getElementById("scene");
     scene.replaceChildren();
@@ -202,7 +218,7 @@ async function test(ctx) {
   });
   const start=await read();
   assert.equal(start.dpr,2);
-  assert.equal(start.width,508);
+  assert.equal(start.width,504);
   assert.equal(start.radius,19);
   await page.mouse.move(...start.ball);
   await page.mouse.down();
@@ -224,22 +240,26 @@ async function test(ctx) {
   assert(Math.abs(resting.ball[1]-520.5)<.1 && resting.chain<=206.001);
   console.log("PASS: 2× canvas, joints, slack and taut chain, corners and settling",resting);
 
-  const samples = await page.evaluate(()=>{
+  const samples = await page.evaluate(async()=>{
+    const img=new Image();
+    img.src="art/plume.webp";
+    await img.decode();
     const result=[];
     for(const [w,h] of [[650,34],[36,435],[406,285],[20,20]]) {
       let hits=0, flames=0, shards=0;
-      const fx=new StickEffects(player,()=>({left:22,top:35,width:w,height:h}),()=>hits++);
+      const fx=new StickEffects(player,img,()=>({left:22,top:35,width:w,height:h}),()=>hits++);
       const ctx=fx.layer.getContext("2d");
-      const original=ctx.createRadialGradient;
-      ctx.createRadialGradient=function(...args) {
+      const original=ctx.drawImage;
+      ctx.drawImage=function(...args) {
         const {a,b,c,d}=this.getTransform();
-        if(Math.abs(Math.hypot(a,b)-Math.hypot(c,d))>.00001 || Math.abs(a*c+b*d)>.00001)
+        if(Math.abs(Math.hypot(a,b)-Math.hypot(c,d))>.00001 || Math.abs(a*c+b*d)>.00001 ||
+           args[3]!==args[7] || args[4]!==args[8])
           throw Error("non-uniform fire transform");
         flames++;
         return original.apply(this,args);
       };
       for(let f=0;f<25;f++) {
-        fx.pose(f+4);
+        fx.pose(f+4,f<=8 ? 3 : 0);
         fx.draw(f);
         if(f===18) {
           const pixels=ctx.getImageData(0,0,fx.layer.width,fx.layer.height).data;
@@ -253,11 +273,11 @@ async function test(ctx) {
   });
   for(const sample of samples) {
     assert.equal(sample.hits,1);
-    assert.equal(sample.flames,13);
+    assert.equal(sample.flames,16);
     assert(sample.shards>0);
-    assert(sample.adaptive);
+    assert.equal(sample.adaptive,sample.w!==406);
   }
-  console.log("PASS: uniform flame transforms and adaptive shattering", samples);
+  console.log("PASS: uniform flame transforms, source + adaptive shattering", samples);
   const aim = await page.evaluate(()=>{
     const shoulder = {x:(rig.x+(rig.left ? 331 : 169))*rig.s, y:(rig.y+179)*rig.s};
     return [[-250,0],[250,0],[0,-200],[0,200],[-36,0],[0,32]].map(([x,y])=>{
@@ -268,9 +288,10 @@ async function test(ctx) {
   });
   assert(aim.every(Boolean));
   console.log("PASS: four aim directions, constant arm length");
-  await page.evaluate(()=>player.aim(()=>({left:400,top:40,width:170,height:80}),()=>{}));
+  await page.evaluate(()=>player.salvo(1));
   assert.deepEqual((await read()).ball,resting.ball);
-  // Check the complete idle cycles. Real-time interruption is covered below.
+  // Force all 75 frames through the actual rig, including held cels. Normal-speed
+  // playback and mid-gesture interruption are covered by check-ads.cjs.
   const sequence = await page.evaluate(async()=>{
     const timeline=player.timeline, records=[];
     player.timeline=async(n,draw)=>{
@@ -279,7 +300,7 @@ async function test(ctx) {
         const {track,pose,visibleBall,handle}=rig;
         const r=handle.getBoundingClientRect();
         const found=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2)===player.host;
-        records.push({f,track,pose,x:visibleBall.x,y:visibleBall.y,found,head:rig.head.y});
+        records.push({f,track,pose,x:visibleBall.x,y:visibleBall.y,found,gesture:rig.motion?.gesture});
       }
     };
     await player.idle(true);
@@ -288,19 +309,22 @@ async function test(ctx) {
     player.timeline=timeline;
     return records;
   });
-  assert.equal(sequence.length,54+48+30);
+  assert.equal(sequence.length,75+71+32);
   assert(sequence.every(r=>r.found));
-  assert(sequence.slice(0,54).every(r=>r.track==="fall"));
-  assert(sequence.slice(54,102).every(r=>r.track==="wave"));
-  assert(sequence.slice(102).every(r=>r.track==="pull"));
-  assert(sequence[35].head-sequence[0].head>50);
-  assert(sequence[54].head-sequence[78].head>100);
-  assert(Math.abs(sequence[117].x-sequence[102].x)>10);
+  assert.equal(sequence[9].pose,7);
+  assert.equal(sequence[16].pose,7);
+  assert(Math.abs(sequence[24].x-sequence[0].x-(resting.left?15:-15))<.01);
+  assert(Math.abs(sequence[29].x-sequence[0].x-(resting.left?31:-31))<.01);
+  assert.equal(sequence[62].pose,26);
+  assert.equal(sequence[63].track,"poses");
+  assert.equal(sequence[75].gesture,1254);
+  assert.deepEqual(sequence.slice(102,123).map(r=>r.gesture),Array.from({length:21},(_,i)=>812+i));
+  assert(Math.abs(sequence[157].x-sequence[146].x)>3);
   assert.deepEqual((await read()).ball,resting.ball);
-  console.log("PASS: tumble, wave, seated pull and no position drift");
+  console.log("PASS: film pull, new rise and arm sweep, seated pull and no position drift");
 
   await page.evaluate(()=>{void player.idle(true)});
-  await page.waitForFunction(()=>rig.track==="fall" && rig.progress>.55);
+  await page.waitForFunction(()=>rig.track==="fall" && rig.pose===26);
   const mid=(await read()).ball;
   await page.mouse.move(...mid);
   await page.mouse.down();
@@ -312,8 +336,8 @@ async function test(ctx) {
   const mirrored=await read();
   assert(await page.evaluate(()=>rig.left && rig.canStand()));
   await page.evaluate(()=>{void player.idle(true)});
-  await page.waitForFunction(()=>rig.track==="fall" && rig.progress>.55);
-  assert((await read()).ball[0]>mirrored.ball[0]+5);
+  await page.waitForFunction(()=>rig.track==="fall" && rig.pose===26);
+  assert(Math.abs((await read()).ball[0]-mirrored.ball[0]-15.5)<.1);
   await page.evaluate(()=>player.cancel());
   assert.deepEqual((await read()).ball,mirrored.ball);
   await page.mouse.move(...mirrored.ball);
@@ -325,7 +349,7 @@ async function test(ctx) {
   assert(await page.evaluate(()=>rig.canStand() && rig.ball.y===rig.h-39));
   await page.evaluate(()=>{player.shortPull=true});
   await page.evaluate(()=>{void player.idle(false)});
-  await page.waitForFunction(()=>rig.track==="pull" && rig.progress>.35);
+  await page.waitForFunction(()=>rig.motion?.strain>.5);
   assert((await read()).found);
   await page.evaluate(()=>player.dispose());
   assert(await page.evaluate(()=>!player.finish && !player.idleTimer && !player.host.isConnected));

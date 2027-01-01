@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-CN" data-stickblock-view>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>原片回放 · 03:00.180 – 03:20.200</title>
+  <link rel="icon" href="art/icon32.png">
+  <link rel="stylesheet" href="xp.css">
+  <link rel="stylesheet" href="screen.css">
+  <script src="replay.js" defer></script>
+</head>
+<body class="cinema">
+  <div id="viewport">
+    <video id="movie" src="art/ending.mp4" preload="auto" playsinline disablepictureinpicture></video>
+  </div>
+  <nav id="controls" class="floating" aria-label="原片回放">
+    <input id="time" type="range" min="0" max="479" step="1" value="0" aria-label="帧位置">
+    <div class="row">
+      <button id="toggle" class="default" title="空格">播放</button>
+      <button id="prev" title="←">上一帧</button>
+      <button id="next" title="→">下一帧</button>
+      <output id="frame">001 / 480</output>
+      <button id="mute" title="M">静音</button>
+      <button id="native" title="1：一个视频像素对应一个屏幕像素">1:1</button>
+      <button id="full" title="F">全屏</button>
+      <a href="practice.html">练习场</a>
+    </div>
+  </nav>
+  <p id="error" hidden>当前浏览器无法解码视频。请用新版 Edge 或 Chrome 打开 <a href="art/ending.mp4">原片片段</a>。</p>
+</body>
+</html>

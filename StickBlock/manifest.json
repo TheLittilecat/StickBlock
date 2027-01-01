@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
-  "name": "StickBlock · 火柴人广告拦截器",
-  "version": "1.7.0",
-  "description": "使用 Ghostery 引擎和 AdGuard 基础、中文规则本地过滤广告。火柴人会烧掉原广告。拖球移动，手动拦截可按 Ctrl+Z 撤销。",
+  "name": "StickBlock · 火柴人广告拦截器（完整版）",
+  "version": "1.8.0",
+  "description": "本地过滤广告，拖动铁球让火柴人发射火球。支持手动拦截、撤销、离线练习和原片回放。含原片素材的完整版不得用于盈利。",
   "minimum_chrome_version": "119",
   "icons": {
     "16": "art/icon16.png",
@@ -32,10 +32,14 @@
   },
   "content_scripts": [{
     "matches": ["http://*/*", "https://*/*", "file:///*"],
-    "js": ["motion.js", "rig.js", "effects.js", "performer.js", "picker.js", "filters/selectors.js", "detector.js", "targets.js", "content.js"],
+    "js": ["art/frames.js", "art/sheets.js", "art/gestures.js", "motion.js", "rig.js", "effects.js", "performer.js", "picker.js", "filters/selectors.js", "detector.js", "targets.js", "content.js"],
     "all_frames": true,
     "match_about_blank": true,
     "match_origin_as_fallback": true,
     "run_at": "document_start"
+  }],
+  "web_accessible_resources": [{
+    "resources": ["art/enter.ogg", "art/plume.webp", "art/chain.ogg", "art/blast.ogg"],
+    "matches": ["http://*/*", "https://*/*", "file:///*"]
   }]
 }

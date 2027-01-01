@@ -1,4 +1,6 @@
 globalThis.StickEffects ??= (() => {
+  const cells = globalThis.StickFrames;
+  const ashes = [];
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   const mix = (a,b,t) => a + (b-a)*t;
 
@@ -10,7 +12,7 @@ globalThis.StickEffects ??= (() => {
     return {x,y,w,h};
   }
 
-  // Tessellate the actual rectangle, then rotate each
+  // Non-film aspect ratios: tessellate the actual rectangle, then rotate each
   // shard as a rigid polygon. Shared vertices leave no gaps before breakup.
   function fracture({w,h}) {
     const pieces = [];
@@ -48,104 +50,83 @@ globalThis.StickEffects ??= (() => {
     ctx.translate(x,y);
     if (n < 2) {
       ctx.fillRect(0,0,w,h);
-    } else {
+    } else if (pieces) {
       for (const p of pieces) {
-        const t = Math.max(0,(n-1-p.delay)/8);
+        // Frames 226 and 227 hold the same pose; the shards leave the shot
+        // under gravity while still black, without a transparency fade.
+        const t = Math.max(0,((n === 7 ? 6 : n)-1-p.delay)/9);
         ctx.save();
         ctx.translate(p.x + p.dx*t, p.y + p.dy*t + (remaining + h*.18)*t*t*p.gravity);
         ctx.rotate(p.rotation*t);
         ctx.fill(p.shape);
         ctx.restore();
       }
+    } else {
+      // Original matte: ad at (128,87), size 812 × 570 in a 1024 × 1000 crop.
+      const s = Math.sqrt(w*h/(811*571));
+      const drop = ((n === 7 ? 6 : n)/11)**3 * Math.max(0,remaining - 913*s);
+      ctx.translate(w/2 - 534*s, h/2 - 372*s + drop);
+      ctx.scale(s,s);
+      ashes[n] ??= new Path2D(cells.ash[n]);
+      ctx.fill(ashes[n], "evenodd");
     }
     ctx.restore();
   }
 
-  function flame(ctx, f, player, {x,y,w,h}, hand) {
+  function flame(ctx, sheet, f, player, {x,y,w,h}, hand) {
+    const [sx,sy,sw,sh,tx,ty] = cells.fire[f];
+    const handX = hand.x, handY = hand.y;
     const cx = x+w/2, cy = y+h/2;
-    const dx = cx-hand.x, dy = cy-hand.y;
-    const t = Math.min(f/7,1), burst = Math.max(0,(f-7)/6);
-    const base = clamp(Math.min(46*player.scale,Math.hypot(dx,dy)*.16),11,90);
-    const radius = base*(.36+.64*Math.min(t*3,1)) +
-      Math.sin(burst*Math.PI)*clamp(Math.sqrt(w*h)*.35,10,150);
+    const dx = cx-handX, dy = cy-handY;
+    const r = Math.hypot(dx,dy);
+    const impact = clamp(Math.sqrt(w*h/(811*571)), .12, 1.55);
+    const t = [0,.11,.11,.32,.5,.76][f] ?? 1;
+    const launch = Math.min(player.scale, Math.max(.06,r/380));
+    const scale = mix(launch,impact,t);
+    // Hand (265,891), popup centre (822.5,452.5), crop origin (272,0).
+    // Mapping the two original anchors to the live anchors is the identity
+    // at the reference size/position. Mirroring avoids a half-turn on left shots.
+    const dir = dx < 0 ? -1 : 1;
+    const angle = Math.atan2(dy,Math.abs(dx)) - Math.atan2(-438.5,557.5);
+    const ax = mix(-7,550.5,t), ay = mix(891,452.5,t);
     ctx.save();
-    ctx.translate(mix(hand.x,cx,t),mix(hand.y,cy,t));
-    ctx.rotate(Math.atan2(dy,dx));
-    ctx.scale(radius,radius);
-    ctx.globalAlpha = Math.min(1,(1-burst)*2);
-    const glow = ctx.createRadialGradient(0,0,.5,0,0,2.1);
-    glow.addColorStop(0,"#ff9b20bc");
-    glow.addColorStop(1,"#ff630000");
-    ctx.fillStyle=glow;
-    ctx.fillRect(-2.1,-2.1,4.2,4.2);
-    const tail=(1-burst)*Math.min(1,t*7);
-    function tongue(size,color,phase) {
-      const length=1+tail*(2.9+.4*Math.sin(f*2+phase));
-      ctx.save();
-      ctx.scale(size,size);
-      ctx.fillStyle=color;
-      ctx.beginPath();
-      ctx.arc(0,0,1,-Math.PI/2,Math.PI/2);
-      ctx.bezierCurveTo(-.8,1,-length*.6,.36,-length,.21);
-      ctx.lineTo(-length*.62,-.02);
-      ctx.lineTo(-length*1.17,-.68);
-      ctx.bezierCurveTo(-length*.48,-.38,-1.2,-1,0,-1);
-      ctx.fill();
-      ctx.restore();
-    }
-    tongue(1,"#ff471b",0);
-    tongue(.79,"#ffac12",1);
-    tongue(.54,"#fff37b",2);
-    tongue(.32,"#ffffef",3);
-    for (let i=0; i<12; i++) {
-      const a=i*2.4, spread=1.1+burst*2+(i%3)*.24;
-      const u=burst ? Math.cos(a)*spread : -tail*(1+((i+.8*f)%5));
-      const v=Math.sin(a)*spread;
-      ctx.fillStyle=i%2 ? "#ffd326" : "#ff7012";
-      ctx.beginPath();
-      ctx.ellipse(u,v,.18,.065,burst?a:0,0,Math.PI*2);
-      ctx.fill();
-    }
+    ctx.translate(mix(handX,cx,t),mix(handY,cy,t));
+    ctx.scale(dir,1);
+    ctx.rotate(angle*(1-t*t));
+    ctx.scale(scale,scale);
+    ctx.drawImage(sheet,sx,sy,sw,sh,tx-ax,ty-ay,sw,sh);
     ctx.restore();
   }
 
   return class StickEffects {
-    constructor(player, bounds, hit) {
+    constructor(player, sheet, bounds, hit) {
       this.player = player;
+      this.sheet = sheet;
       this.bounds = bounds;
       this.hit = hit;
       this.box = target(player, bounds());
-      this.hand = player.rig.hand;
+      this.hand = {x:(player.rig.x+268)*player.scale, y:(player.rig.y+97)*player.scale};
       this.layer = document.createElement("canvas");
       this.layer.style.cssText = "position:absolute;left:0;top:0;pointer-events:none";
       player.root.append(this.layer);
     }
 
-    pose(frame) {
+    pose(frame, index) {
       const rect = !this.burned && this.bounds();
       if (!this.burned && !rect) return false;
       if (rect?.width && rect.height) this.box = target(this.player,rect);
       const rig = this.player.rig;
-      if (frame >= 1 && frame <= 14) {
-        const hand = rig.pointAt(this.box,frame,frame === 4);
+      if (index >= 1 && index <= 5) {
+        const hand = rig.pointAt(this.box,[0,1,2,3,13,14][index],frame === 4);
         // Freeze the launch point at separation. Subsequent oscillation
         // changes the arm, never the trajectory of a projectile in flight.
         if (frame <= 4) this.hand = hand;
         if (frame === 4) rig.fire();
-      } else if (frame === 0 || frame === 15) rig.show(0);
+      } else rig.show(index);
       return true;
     }
 
-    draw(f) {
-      if (!this.burned && f >= 13) {
-        this.burned = true;
-        this.pieces = fracture(this.box);
-        this.hit();
-      }
-      this.paint(f);
-    }
-
-    paint(f) {
+    draw(f, burn = clamp((f-8)/5,0,1)) {
       const {layer,player} = this;
       // Uniform physical-pixel scale. Cap memory for exceptionally large displays.
       const k = Math.min(devicePixelRatio || 1, Math.sqrt(16777216/(player.width*player.height)));
@@ -159,15 +140,21 @@ globalThis.StickEffects ??= (() => {
       const ctx = layer.getContext("2d");
       ctx.setTransform(k,0,0,k,0,0);
       ctx.clearRect(0,0,width/k,height/k);
-      const burn = clamp((f-8)/5,0,1);
-      // The DOM remains in place until one fully opaque frame has painted.
+      ctx.imageSmoothingQuality = "high";
+      if (!this.burned && burn === 1) {
+        this.burned = true;
+        this.hit();
+        if (Math.abs(this.box.w/this.box.h/(811/571)-1) > .04) this.pieces = fracture(this.box);
+      }
+      // Film 216–220: 20%, 40%, 60%, 80%, black. The rising plume is
+      // composited on top. Only hide the underlying element at full coverage.
       if (this.burned) shatter(ctx, f-13, this.box, this.pieces, player.height-this.box.y);
       else if (burn > 0) {
         const {x,y,w,h} = this.box;
         ctx.fillStyle = `rgba(0,0,0,${burn})`;
         ctx.fillRect(x,y,w,h);
       }
-      if (f < 13) flame(ctx, f, player, this.box, this.hand);
+      if (f < 16) flame(ctx, this.sheet, f, player, this.box, this.hand);
     }
     remove() { this.layer.remove(); }
   };
