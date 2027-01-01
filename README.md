@@ -2,7 +2,7 @@
 
 让火柴人用火球烧掉网页上的广告。支持 Chrome 和 Edge（Chromium 119+），可以拖着铁球移动火柴人，也可以自己点选拦截目标。
 
-[**下载 v1.8.0 完整版**](https://github.com/TheLittilecat/StickBlock/releases/download/v1.8.0/StickBlock-1.8.0.zip) · [发布说明和校验文件](https://github.com/TheLittilecat/StickBlock/releases/tag/v1.8.0) · [不含原片素材的 v1.7.0](https://github.com/TheLittilecat/StickBlock/releases/tag/v1.7.0)
+[**下载 v1.8.0 完整版**](https://github.com/TheLittilecat/StickBlock/releases/download/v1.8.0/StickBlock-1.8.0.zip) · [发布说明和校验文件](https://github.com/TheLittilecat/StickBlock/releases/tag/v1.8.0)
 
 > **完整版免费，含原片素材，不得用于盈利。** 项目代码按 [GPL-3.0-only](LICENSE) 开源。影片、声音、图像及动作数据适用单独的[素材授权说明](StickBlock/art/NOTICE.txt)。
 
@@ -78,11 +78,8 @@ npm run package
 
 原作：Alan Becker《Animator vs. Animation II》。本项目使用《火柴人 VS 动画师 第二集【高清重制版】》中的素材。
 
-据项目维护者转述，原作者对本项目的授权为：“可以进行素材提取，和开源活动，但是不得盈利”。
-
 - 自有程序代码、构建脚本及测试：[GNU GPL v3.0 only](LICENSE)。
 - 原片片段、音效、画面、图标、动作和轮廓数据、底图及练习场截图：详见[素材授权说明](StickBlock/art/NOTICE.txt)。这些素材不适用 GPL。**不得利用包含这些素材的完整版盈利。** 该条件不改变程序代码本身的 GPL 许可。
-
 - AdGuard 基础和中文过滤器（含 EasyList、EasyList China）：[来源及修改说明](StickBlock/filters/NOTICE.txt)，GPL v3。
 - Ghostery、Remusao 和 tldts 系列库保留各自的 MPL-2.0 或 MIT 许可：[版本、源码及许可证全文](StickBlock/filters/LIBRARIES.txt)。
 

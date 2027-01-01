@@ -12,17 +12,4 @@
 
 下载 `StickBlock-1.8.0.zip` 并解压，在 `chrome://extensions/` 或 `edge://extensions/` 开启开发者模式，加载其中的 `StickBlock` 目录。右键扩展图标 → **选项** 可进入练习场。鼠标移到顶部后可打开原片回放，开启音效后按 `R` 重播三连发。
 
-开发者可下载 `StickBlock-1.8.0-source.zip`，两个 ZIP 均可使用 `SHA256SUMS.txt` 校验。[v1.7.0](https://github.com/TheLittilecat/StickBlock/releases/tag/v1.7.0) 保留不含原片素材的版本。
-
-## 1.7.0 · 2027-01-01
-
-首个可独立安装与构建的开源版本。
-
-- 延续 1.6.1 的本地网络过滤、中文网站规则、动态广告位识别、手动选择和撤销。
-- 保留铁球拖动、抛掷、反弹和拖动时连续射击。角色、图标、火球和碎片由代码绘制，练习场音效由 Web Audio 合成。
-- 可以从扩展选项打开离线练习场。移除依赖影片的回放和素材，不再向网页开放音视频资源。
-- 附带规则快照、依赖锁文件、测试、隐私说明和生成安装包的脚本。
-
-### 安装与校验
-
-解压 `StickBlock-1.7.0.zip`，在 Chrome 或 Edge 的扩展管理页打开开发者模式，加载 `StickBlock` 目录。源码包 `StickBlock-1.7.0-source.zip` 中的同名子目录也可直接加载。下载后可使用 `SHA256SUMS.txt` 核对完整性。
+开发者可下载 `StickBlock-1.8.0-source.zip`，两个 ZIP 均可使用 `SHA256SUMS.txt` 校验。

@@ -3,9 +3,6 @@ StickBlock · 原片素材使用说明 / Film asset notice
 原作：Alan Becker《Animator vs. Animation II》。
 素材来源：《火柴人 VS 动画师 第二集【高清重制版】》。
 
-据项目维护者转述，原作者对本项目的授权为：
-“可以进行素材提取，和开源活动，但是不得盈利”
-
 包含这些素材的 StickBlock 完整版免费提供，不得用于盈利。原片及相关
 素材的权利归各自权利人所有。请勿将本项目的授权理解为对其他用途的
 许可。如需将素材用于其他项目、单独分发或用于盈利，请另行联系权利人。
@@ -20,9 +17,7 @@ StickBlock · 原片素材使用说明 / Film asset notice
 也不改变过滤规则与第三方库各自的许可。此项目由爱好者制作。
 
 Original work: Animator vs. Animation II by Alan Becker.
-The project maintainer reports permission from the original creator to extract
-assets and conduct open-source activities for this project, provided there is
-no profit. The full edition containing these assets must not be used for profit.
+The full edition containing these assets must not be used for profit.
 
 The film clip, audio, artwork, sprite sheets, traced outlines, motion and frame
 data under StickBlock/art/, the source mattes in tools/mattes/ and the practice
