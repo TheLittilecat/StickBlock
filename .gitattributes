@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.png binary
+*.bin binary
+lists/*.txt -text linguist-vendored=true
+StickBlock/filters/*.json linguist-generated=true
+StickBlock/filters/*.js linguist-generated=true
+StickBlock/filters/*.bin linguist-generated=true
+StickBlock/filters/LIBRARIES.txt linguist-generated=true

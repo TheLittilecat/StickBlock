@@ -1,0 +1,43 @@
+name: Verify StickBlock
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.x'
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Check generated rules against the repository
+        run: git diff --exit-code --stat -- StickBlock/filters
+      - run: npm run package
+      - name: Test the actual install ZIP
+        shell: pwsh
+        run: |
+          $version = (Get-Content StickBlock/manifest.json -Raw -Encoding utf8 | ConvertFrom-Json).version
+          $output = Join-Path $env:RUNNER_TEMP 'unpacked'
+          Expand-Archive "dist/StickBlock-$version.zip" -DestinationPath $output
+          $env:TEST_EXTENSION = Join-Path $output 'StickBlock'
+          npm test
+      - uses: actions/upload-artifact@v4
+        with:
+          name: StickBlock
+          path: dist/
+          if-no-files-found: error

@@ -1,0 +1,26 @@
+{
+  "lists": [
+    {
+      "title": "AdGuard Base filter",
+      "version": "2.5.15.58",
+      "url": "https://filters.adtidy.org/extension/chromium/filters/2.txt",
+      "checksum": "7Vc5IfIjlkbDu+I5MN53DQ"
+    },
+    {
+      "title": "AdGuard Chinese filter",
+      "version": "2.1.72.33",
+      "url": "https://filters.adtidy.org/extension/chromium/filters/224.txt",
+      "checksum": "Rvs9O5w+mXBAC0laQXe6Jg"
+    }
+  ],
+  "blocks": 14421,
+  "allows": 4331,
+  "domainEntries": 77009,
+  "regex": 165,
+  "generic": 13630,
+  "genericCSS": 1019,
+  "scoped": 42041,
+  "extended": 1383,
+  "hideExceptions": 680,
+  "skippedByConverter": 5730
+}

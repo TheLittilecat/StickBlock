@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="zh-CN" data-stickblock-view>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>火球练习场 · StickBlock</title>
+  <link rel="icon" href="art/icon32.png">
+  <link rel="stylesheet" href="practice.css">
+  <script defer src="motion.js"></script>
+  <script defer src="rig.js"></script>
+  <script defer src="effects.js"></script>
+  <script defer src="performer.js"></script>
+  <script defer src="practice.js"></script>
+</head>
+<body>
+  <main id="scene" aria-label="点击空白处放置模拟广告"></main>
+  <header id="tools">
+    <div class="brand"><img src="art/icon48.png" width="34" height="34" alt="">StickBlock</div>
+    <nav>
+      <button id="sound" aria-pressed="false">开启音效</button>
+      <button id="full">全屏</button>
+      <button id="again">重新试射 <kbd>R</kbd></button>
+    </nav>
+  </header>
+  <section>
+    <h1>火球练习场<span>.</span></h1>
+    <p>点击空白处放置广告，拖动铁球移动火柴人。</p>
+    <p><kbd>Esc</kbd> 停止试射</p>
+  </section>
+  <output aria-live="polite">已击中 <b id="score">00</b></output>
+</body>
+</html>

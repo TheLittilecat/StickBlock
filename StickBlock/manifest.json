@@ -1,0 +1,41 @@
+{
+  "manifest_version": 3,
+  "name": "StickBlock · 火柴人广告拦截器",
+  "version": "1.7.0",
+  "description": "使用 Ghostery 引擎和 AdGuard 基础、中文规则本地过滤广告。火柴人会烧掉原广告。拖球移动，手动拦截可按 Ctrl+Z 撤销。",
+  "minimum_chrome_version": "119",
+  "icons": {
+    "16": "art/icon16.png",
+    "32": "art/icon32.png",
+    "48": "art/icon48.png",
+    "128": "art/icon128.png"
+  },
+  "action": {
+    "default_title": "火柴人广告拦截器",
+    "default_popup": "popup.html"
+  },
+  "options_page": "practice.html",
+  "permissions": ["storage", "scripting", "declarativeNetRequest", "declarativeNetRequestFeedback"],
+  "host_permissions": ["http://*/*", "https://*/*", "file:///*"],
+  "commands": {
+    "toggle-picker": {
+      "suggested_key": { "default": "Alt+Shift+X" },
+      "description": "开启或退出本页手动拦截"
+    }
+  },
+  "background": { "service_worker": "worker.js" },
+  "declarative_net_request": {
+    "rule_resources": [
+      { "id": "ads", "enabled": true, "path": "rules.json" },
+      { "id": "easylist", "enabled": true, "path": "filters/network.json" }
+    ]
+  },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*", "file:///*"],
+    "js": ["motion.js", "rig.js", "effects.js", "performer.js", "picker.js", "filters/selectors.js", "detector.js", "targets.js", "content.js"],
+    "all_frames": true,
+    "match_about_blank": true,
+    "match_origin_as_fallback": true,
+    "run_at": "document_start"
+  }]
+}

@@ -1,0 +1,47 @@
+:root { color-scheme: light dark; }
+body { margin: 0; }
+button {
+  width: 184px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 18px;
+  font: 500 15px "Microsoft YaHei UI", sans-serif;
+  border: 0;
+  background: Canvas;
+  color: CanvasText;
+  cursor: pointer;
+}
+button:focus-visible { outline: 2px solid Highlight; outline-offset: -4px; }
+button:disabled { opacity: .55; cursor: default; }
+span {
+  box-sizing: border-box;
+  display: block;
+  width: 42px;
+  height: 24px;
+  padding: 3px;
+  border-radius: 15px;
+  background: #737b88;
+  transition: background .14s;
+}
+span::before {
+  display: block;
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: white;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #0004;
+  transition: transform .14s;
+}
+[aria-checked=true] span { background: #0967ce; }
+[aria-checked=true] span::before { transform: translateX(18px); }
+@media (prefers-reduced-motion: reduce) {
+  span, span::before { transition: none; }
+}
+@media (forced-colors: active) {
+  span { forced-color-adjust: none; background: GrayText; }
+  span::before { background: Canvas; }
+  [aria-checked=true] span { background: Highlight; }
+}

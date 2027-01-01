@@ -1,0 +1,22 @@
+{
+  "name": "stickblock",
+  "version": "1.7.0",
+  "description": "Local ad filtering with an interactive, draggable stick figure for Chromium browsers",
+  "license": "GPL-3.0-only",
+  "private": true,
+  "scripts": {
+    "rules": "node tools/rules.mjs",
+    "icons": "node tools/icons.mjs",
+    "build": "npm run rules && npm run icons",
+    "test": "node tests/check-motion.cjs && node tests/check-engine.cjs && node tests/check.cjs && node tests/check-ads.cjs && node tests/check-burn.cjs && node tests/check-upgrade.cjs",
+    "package": "python tools/package.py"
+  },
+  "devDependencies": {
+    "@adguard/dnr-converter": "3.0.1",
+    "@adguard/re2-wasm": "1.3.0",
+    "@ghostery/adblocker": "2.20.7",
+    "@ghostery/adblocker-extended-selectors": "2.20.7",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.57.0"
+  }
+}

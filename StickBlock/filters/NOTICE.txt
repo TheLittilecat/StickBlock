@@ -1,0 +1,27 @@
+AdGuard Base filter and AdGuard Chinese filter
+© AdGuard and contributors: https://github.com/AdguardTeam/AdguardFilters
+Includes EasyList and EasyList China by the EasyList authors and contributors:
+https://easylist.to/ and https://github.com/easylist/easylistchina/
+Upstream licence: https://github.com/AdguardTeam/AdguardFilters/blob/master/LICENSE
+
+The bundled sources and derived list data (network.json, cosmetic.json and
+sites.bin) are provided under GNU GPL version 3, without warranty. See
+LICENSE. The modifications and build scripts are available
+under the same licence. Original URLs and versions appear in sources.json.
+Modified by StickBlock, 2027-01-01: convert supported network rules into
+Chromium declarativeNetRequest rules, exclude top-level blocks and unsupported
+actions, coalesce equivalent domains, normalize and index element selectors
+and exceptions. List-supplied JavaScript and custom styles are excluded.
+
+The repository includes lists/, tools/ and package*.json at the root.
+The install ZIP includes those build inputs inside filters/source/.
+To rebuild the filters, copy that directory to an empty working folder.
+With Node.js, npm and Microsoft Edge installed, run `npm ci` and then
+`npm run rules` in the working folder. Output goes to StickBlock/filters/.
+
+The build uses AdGuard's @adguard/dnr-converter 3.0.1 (GPL-3.0-only):
+https://github.com/AdguardTeam/tsurlfilter/tree/master/packages/dnr-converter
+The converter is a development tool and is not included in the extension.
+ghostery.js and selectors.js bundle Ghostery's adblocker and extended selector
+libraries. See LIBRARIES.txt for their licences and corresponding source URLs.
+No endorsement is implied.

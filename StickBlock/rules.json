@@ -1,0 +1,61 @@
+[
+  {
+    "id": 1,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "requestDomains": [
+        "2mdn.net", "360ads.com", "ad-delivery.net", "ad.daum.net",
+        "ad.mail.ru", "ad.qq.com", "ad.sina.com.cn", "ad.xiaomi.com",
+        "ad.yieldlab.net", "adblade.com", "adbrite.com", "adcolony.com",
+        "adform.net", "adfox.ru", "adfuture.cn", "adhigh.net", "adition.com",
+        "admarketplace.net", "admixer.net", "adnxs.com", "adroll.com",
+        "ads.linkedin.com", "ads.pinterest.com", "ads.reddit.com", "ads.twitter.com",
+        "ads.yahoo.com", "ads.youtube.com", "adsafeprotected.com", "adsrvr.org",
+        "adsymptotic.com", "advertising.com", "advertising.microsoft.com",
+        "adzerk.net", "amazon-adsystem.com", "applovin.com", "bidr.io", "bidswitch.net",
+        "bidvertiser.com", "bttrack.com", "cbjs.baidu.com",
+        "casalemedia.com", "contextweb.com", "criteo.com",
+        "criteo.net", "cpro.baidu.com", "cpro.baidustatic.com", "disqusads.com",
+        "doubleclick.net", "doubleverify.com", "epom.com", "exoclick.com",
+        "flashtalking.com", "freewheel.tv", "pos.baidu.com",
+        "g1.163.com", "g.163.com", "googleadservices.com", "googlesyndication.com",
+        "googletagservices.com", "gdt.qq.com", "gumgum.com",
+        "imrworldwide.com", "inmobi.com", "inmobi.cn", "innovid.com",
+        "lijit.com", "media.net", "miaozhen.com", "moatads.com", "mobads.baidu.com",
+        "mopub.com", "nexac.com", "openx.net",
+        "partnerad.l.google.com", "popads.net", "popcash.net", "prebid.org",
+        "pubmatic.com", "pub.network", "revcontent.com",
+        "rubiconproject.com", "serving-sys.com",
+        "sharethrough.com", "smartadserver.com", "sponsorads.de", "spotxchange.com",
+        "ssp.qq.com", "taboola.com", "tanx.com", "tappx.com", "teads.tv",
+        "trafficjunky.net", "tradedoubler.com",
+        "union.sogou.com", "unityads.unity3d.com", "viglink.com", "yieldmo.com",
+        "yndxads.com", "zedo.com", "zqtk.net"
+      ],
+      "resourceTypes": [
+        "sub_frame", "script", "image", "stylesheet", "object", "xmlhttprequest",
+        "ping", "media", "websocket", "other"
+      ]
+    }
+  },
+  {
+    "id": 2,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||outbrain.com/*",
+      "domainType": "thirdParty",
+      "resourceTypes": ["script", "image", "xmlhttprequest", "sub_frame", "ping"]
+    }
+  },
+  {
+    "id": 3,
+    "priority": 1,
+    "action": { "type": "block" },
+    "condition": {
+      "urlFilter": "||bing.com/aclick?",
+      "resourceTypes": ["xmlhttprequest", "ping", "image", "sub_frame"]
+    }
+  }
+]
